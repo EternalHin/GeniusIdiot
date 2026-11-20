@@ -54,5 +54,6 @@
                 Console.WriteLine("Введите число");
             }
         }
+        //easttaeqatte
     }
 }
