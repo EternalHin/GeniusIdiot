@@ -11,7 +11,7 @@ namespace Genius
         static void Main(string[] args)
         {
             Console.WriteLine("Введите ФИО");
-            string fio = Console.ReadLine();
+            string fio = GetUserFio();
 
             int rightAnswerCount = 0;
             var pairs = new (int Answer, string Question)[]
@@ -101,6 +101,30 @@ namespace Genius
         {
             string output = $"{fio};{rightAnswerCount};{diagnosis}";
             File.AppendAllText(filename, output + Environment.NewLine, Encoding.UTF8);
+        }
+
+        static string GetUserFio()
+        {
+            while (true)
+            {
+                string input = Console.ReadLine();
+                bool flag = true;
+                for (int i = 0; i < input.Length; i++)
+                {
+                    if (input[i] == ';')
+                    {
+                        flag = false;
+                    }
+                }
+                if (flag)
+                {
+                    return input;
+                }
+                else
+                {
+                    Console.WriteLine("Введите ФИО без дополнительных знаков");
+                }
+            }
         }
     }
 }
