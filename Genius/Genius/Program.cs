@@ -1,10 +1,19 @@
-﻿namespace Genius
+﻿using System;
+using System.Collections.Generic;
+using System.Data;
+using System.IO;
+using System.Text;
+namespace Genius
+
 {
     internal class Program
     {
         static void Main(string[] args)
         {
-            int rightAnswersCount = 0;
+            Console.WriteLine("Введите ФИО");
+            string fio = Console.ReadLine();
+
+            int rightAnswerCount = 0;
             var pairs = new (int Answer, string Question)[]
             {
                 (6, "Сколько будет 2 + 2 умножить на 2"),
@@ -23,24 +32,23 @@
                 Console.WriteLine(pairs[i].Question);
                 if (GetUserValue() == pairs[i].Answer)
                 {
-                    rightAnswersCount++;
+                    rightAnswerCount++;
                 }
             }
-            Console.WriteLine(rightAnswersCount);
-            double correctAnserPercentage = (double)rightAnswersCount / pairs.Length;
-            Console.WriteLine(correctAnserPercentage);
+            Console.WriteLine(rightAnswerCount);
+            string diagnosis = FindDiagnosis(rightAnswerCount, pairs.Length);
+            Console.WriteLine(diagnosis);
 
-            string userDiagnosis = "";
-            switch (correctAnserPercentage)
+            string filename = "log.txt";
+            SaveFile(filename, fio, rightAnswerCount, diagnosis);
+
+            Console.WriteLine("Показать логи прохожения?");
+            bool logflag = Console.ReadLine() == "Да" ? true : false;
+
+            if (logflag)
             {
-                case 1: userDiagnosis = "Гений"; break;
-                case >= 0.8: userDiagnosis = "Талант"; break;
-                case >= 0.6: userDiagnosis = "Нормальный"; break;
-                case >= 0.4: userDiagnosis = "Дурак"; break;
-                case >= 0.2: userDiagnosis = "Кретин"; break;
-                default: userDiagnosis = "Идиот"; break;
+                PrintTable(filename);
             }
-            Console.WriteLine(userDiagnosis);
         }
         static int GetUserValue()
         {
@@ -54,6 +62,45 @@
                 Console.WriteLine("Введите число");
             }
         }
-        //easttaeqatte
+        static void PrintTable(string filename)
+        {
+            Console.WriteLine($"{"ФИО",-30} | {"Баллы",-8} | {"Диагноз",-15}");
+            Console.WriteLine(new string('-', 59));
+
+            foreach (string line in File.ReadLines(filename, Encoding.UTF8))
+            {
+                if (string.IsNullOrWhiteSpace(line))
+                    continue;
+
+                string[] columns = line.Split(';'); // Разбиваем строку на столбцы
+                                                    // Форматируем вывод: {0,-15} означает левое выравнивание и ширину 15 символов
+                Console.WriteLine($"{columns[0],-30} | {columns[1],-8} | {columns[2],-15}");
+            }
+
+        }
+
+        static string FindDiagnosis(int rightAnswerCount, int questionAmount)
+        {
+            double correctAnserPercentage = (double)rightAnswerCount / questionAmount;
+            Console.WriteLine(correctAnserPercentage);
+
+            string userDiagnosis = "";
+            switch (correctAnserPercentage)
+            {
+                case 1: userDiagnosis = "Гений"; break;
+                case >= 0.8: userDiagnosis = "Талант"; break;
+                case >= 0.6: userDiagnosis = "Нормальный"; break;
+                case >= 0.4: userDiagnosis = "Дурак"; break;
+                case >= 0.2: userDiagnosis = "Кретин"; break;
+                default: userDiagnosis = "Идиот"; break;
+            }
+            return userDiagnosis;
+        }
+
+        static void SaveFile(string filename, string fio, int rightAnswerCount, string diagnosis)
+        {
+            string output = $"{fio};{rightAnswerCount};{diagnosis}";
+            File.AppendAllText(filename, output + Environment.NewLine, Encoding.UTF8);
+        }
     }
 }
