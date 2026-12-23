@@ -14,10 +14,20 @@ namespace Genius
             Console.WriteLine("Введите ФИО");
             string fio = GetUserFio();
 
-            string filename = "log.txt";
+            string fileLogPath = "log.txt";
             string fileQuestionsPath = "questions.txt";
 
-            var shufflePairs = new List<(int Number, int Answer, string Question)>();
+            if (!File.Exists(fileQuestionsPath))
+            {
+                File.Create(fileQuestionsPath).Close();
+            }
+            if (!File.Exists(fileLogPath))
+            {
+                File.Create(fileLogPath).Close();
+            }
+
+
+            var questionsList = new List<(int Number, int Answer, string Question)>();
             foreach (string line in File.ReadAllLines(fileQuestionsPath))
             {
                 // Делим строку максимум на 3 части: Номер | Ответ | Вопрос
@@ -27,10 +37,10 @@ namespace Genius
                     int.TryParse(parts[0], out int number) &&
                     int.TryParse(parts[1], out int answer))
                 {
-                    shufflePairs.Add((number, answer, parts[2]));
+                    questionsList.Add((number, answer, parts[2]));
                 }
             }
-            var pairs = shufflePairs.ToList();
+            var questionsListForTest = questionsList.ToList();
             //{
             //    (1, 6, "Сколько будет 2 + 2 умножить на 2"),
             //    (2, 9, "Бревно нужно распилить на 10 частей Сколько нужно распилов"),
@@ -42,26 +52,32 @@ namespace Genius
             //    (8, 275, "пятью пятьдесят пять"),
             //};
 
-            Random.Shared.Shuffle(CollectionsMarshal.AsSpan(shufflePairs));
+            Random.Shared.Shuffle(CollectionsMarshal.AsSpan(questionsListForTest));
 
             Console.WriteLine("Овечаем на вопросы?");
             if (Console.ReadLine() == "Да")
             {
                 int rightAnswerCount = 0;
-                for (int i = 0; i < shufflePairs.Count; i++)
+                for (int i = 0; i < questionsListForTest.Count; i++)
                 {
-                    Console.WriteLine(shufflePairs[i].Question);
-                    if (GetUserValue() == shufflePairs[i].Answer)
+                    Console.WriteLine(questionsListForTest[i].Question);
+                    if (GetUserValue() == questionsListForTest[i].Answer)
                     {
                         rightAnswerCount++;
                     }
                 }
-                Console.WriteLine(rightAnswerCount);
 
-                string diagnosis = FindDiagnosis(rightAnswerCount, shufflePairs.Count);
-                Console.WriteLine(diagnosis);
+                string diagnosis = FindDiagnosis(rightAnswerCount, questionsListForTest.Count);
+                if (diagnosis != "Список вопросов пуст")
+                {
+                    Console.WriteLine(diagnosis);
 
-                SaveFile(filename, fio, rightAnswerCount, diagnosis);
+                    SaveFile(fileLogPath, fio, rightAnswerCount, diagnosis);
+                }
+                else
+                {
+                    Console.WriteLine(diagnosis);
+                }
             }
 
             Console.WriteLine("Показать логи прохожения?");
@@ -69,22 +85,20 @@ namespace Genius
 
             if (logflag)
             {
-                PrintTable(filename);
+                PrintTable(fileLogPath);
             }
 
             Console.WriteLine("Хотите добавить новый вопрос?");
             if (Console.ReadLine() == "Да")
             {
-                AddQuestion(fileQuestionsPath, pairs);
+                AddQuestion(fileQuestionsPath, questionsList);
             }
 
             Console.WriteLine("Хотите удалить вопрос?");
             if (Console.ReadLine() == "Да")
             {
-                DeleteQuestion(fileQuestionsPath, pairs);
+                DeleteQuestion(fileQuestionsPath, questionsList);
             }
-
-
         }
 
         static int GetUserValue()
@@ -118,8 +132,12 @@ namespace Genius
 
         static string FindDiagnosis(int rightAnswerCount, int questionAmount)
         {
+            if (questionAmount == 0)
+            {
+                return "Список вопросов пуст";
+            }
+
             double correctAnserPercentage = (double)rightAnswerCount / questionAmount;
-            Console.WriteLine(correctAnserPercentage);
 
             string userDiagnosis;
             switch (correctAnserPercentage)
@@ -145,9 +163,9 @@ namespace Genius
             while (true)
             {
                 string input = Console.ReadLine();
-                if (!input.Contains(';'))
+                if (!string.IsNullOrWhiteSpace(input) && !input.Contains(';'))
                 {
-                    return input;
+                    return input.Trim();
                 }
                 else
                 {
@@ -162,9 +180,13 @@ namespace Genius
             string question = Console.ReadLine();
             Console.WriteLine("Введите ответ");
             int answer = GetUserValue();
-            pairs.Add((pairs.Count, answer, question));
-            string newLine = $"{pairs.Count}|{answer}|{question}";
-            File.AppendAllLines(path, new[] { newLine });
+
+            int newNumber = pairs.Count + 1;
+            pairs.Add((newNumber, answer, question));
+
+            string newLine = $"{newNumber}|{answer}|{question}";
+            //File.AppendAllLines(path, new[] { newLine });
+            File.AppendAllText(path, newLine + Environment.NewLine);
         }
 
         static void DeleteQuestion(string filePath, List<(int Number, int Answer, string Question)> pairs)
