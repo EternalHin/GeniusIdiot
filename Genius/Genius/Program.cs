@@ -21,10 +21,6 @@ namespace Genius
             {
                 File.Create(fileQuestionsPath).Close();
             }
-            if (!File.Exists(fileLogPath))
-            {
-                File.Create(fileLogPath).Close();
-            }
 
 
             var questionsList = new List<(int Number, int Answer, string Question)>();
@@ -55,7 +51,7 @@ namespace Genius
             Random.Shared.Shuffle(CollectionsMarshal.AsSpan(questionsListForTest));
 
             Console.WriteLine("Овечаем на вопросы?");
-            if (Console.ReadLine() == "Да")
+            if (ReadYesOrNo())
             {
                 int rightAnswerCount = 0;
                 for (int i = 0; i < questionsListForTest.Count; i++)
@@ -81,21 +77,20 @@ namespace Genius
             }
 
             Console.WriteLine("Показать логи прохожения?");
-            bool logflag = Console.ReadLine() == "Да" ? true : false;
 
-            if (logflag)
+            if (ReadYesOrNo())
             {
                 PrintTable(fileLogPath);
             }
 
             Console.WriteLine("Хотите добавить новый вопрос?");
-            if (Console.ReadLine() == "Да")
+            if (ReadYesOrNo())
             {
                 AddQuestion(fileQuestionsPath, questionsList);
             }
 
             Console.WriteLine("Хотите удалить вопрос?");
-            if (Console.ReadLine() == "Да")
+            if (ReadYesOrNo())
             {
                 DeleteQuestion(fileQuestionsPath, questionsList);
             }
@@ -115,6 +110,12 @@ namespace Genius
         }
         static void PrintTable(string filename)
         {
+            if(!File.Exists(filename))
+            {
+                Console.WriteLine("Результатов пока нет");
+                return;
+            }
+
             Console.WriteLine($"{"ФИО",-30} | {"Баллы",-8} | {"Диагноз",-15}");
             Console.WriteLine(new string('-', 59));
 
@@ -230,6 +231,26 @@ namespace Genius
                 Console.WriteLine($"Вопрос с номером #{targetNumber} не найден.");
             }
             //test commit
+        }
+
+        static bool ReadYesOrNo()
+        {
+            while(true)
+            {
+                string input = Console.ReadLine().Trim().ToLower();
+                if(input == "да")
+                {
+                    return true;
+                }
+                else if(input == "не" || input == "нет")
+                {
+                    return false;
+                }
+                else
+                {
+                    Console.WriteLine("Введите Да или Нет");
+                }
+            }
         }
     }
 }
