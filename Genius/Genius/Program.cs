@@ -83,6 +83,24 @@ namespace Genius
                 PrintTable(fileLogPath);
             }
 
+            Console.WriteLine("Показать список вопросов?");
+
+            if (ReadYesOrNo())
+            {
+                if (questionsList.Count != 0)
+                {
+                    Console.WriteLine("\nТекущий список вопросов:");
+                    foreach (var item in questionsList)
+                    {
+                        Console.WriteLine($"#{item.Number}:  {item.Question}; {item.Question}");
+                    }
+                }
+                else
+                {
+                    Console.WriteLine("Список вопросов пуст");
+                }
+            }
+
             Console.WriteLine("Хотите добавить новый вопрос?");
             if (ReadYesOrNo())
             {
@@ -110,7 +128,7 @@ namespace Genius
         }
         static void PrintTable(string filename)
         {
-            if(!File.Exists(filename))
+            if (!File.Exists(filename))
             {
                 Console.WriteLine("Результатов пока нет");
                 return;
@@ -235,21 +253,19 @@ namespace Genius
 
         static bool ReadYesOrNo()
         {
-            while(true)
+            while (true)
             {
                 string input = Console.ReadLine().Trim().ToLower();
-                if(input == "да")
+                if (input == "да")
                 {
                     return true;
                 }
-                else if(input == "не" || input == "нет")
+                if (input == "не" || input == "нет")
                 {
                     return false;
                 }
-                else
-                {
-                    Console.WriteLine("Введите Да или Нет");
-                }
+
+                Console.WriteLine("Введите Да или Нет");
             }
         }
     }
